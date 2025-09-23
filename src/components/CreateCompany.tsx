@@ -21,7 +21,7 @@ export default function CreateCompany() {
     setError('');
     setSuccess('');
 
-    if (!ethers.isAddress(address)) {
+    if (!ethers.isAddress(address.trim())) {
       setError('La dirección de la empresa no es válida.');
       return;
     }
