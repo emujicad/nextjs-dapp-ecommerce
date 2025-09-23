@@ -1,31 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import { eCommerceContractRW } from '@/lib/web3Service';
 import { ethers } from 'ethers';
+import { createCompanyAction } from '@/app/actions';
 
 /**
  * Componente CreateCompany
  * 
- * Permite a un usuario registrar una nueva empresa en el contrato inteligente.
- * Utiliza el estado de React para gestionar los datos del formulario y la retroalimentación al usuario.
+ * Utiliza una Server Action (`createCompanyAction`) para registrar una nueva empresa de forma segura.
  */
 export default function CreateCompany() {
-  // --- ESTADO DEL COMPONENTE ---
   const [address, setAddress] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // --- MANEJADOR DEL ENVÍO DEL FORMULARIO ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Reiniciar estados de retroalimentación
     setError('');
     setSuccess('');
 
-    // Validación de la dirección de Ethereum
     if (!ethers.isAddress(address)) {
       setError('La dirección de la empresa no es válida.');
       return;
@@ -38,36 +33,25 @@ export default function CreateCompany() {
     setLoading(true);
 
     try {
-      // --- INTERACCIÓN CON EL CONTRATO ---
-      // Se llama a la función `crearEmpresa` del contrato de escritura (RW).
-      console.log(`Enviando transacción para crear empresa: ${name} en ${address}`);
-      const tx = await eCommerceContractRW.crearEmpresa(address, name);
+      // Llamada a la Server Action. Esta se ejecuta en el servidor.
+      const result = await createCompanyAction(address, name);
 
-      // Se espera a que la transacción sea minada y confirmada en la blockchain.
-      console.log('Esperando confirmación de la transacción...');
-      await tx.wait();
-
-      // Transacción exitosa
-      setSuccess(`¡Empresa "${name}" creada exitosamente! Hash: ${tx.hash}`);
-      console.log('Transacción confirmada!');
-      
-      // Limpiar formulario
-      setAddress('');
-      setName('');
+      if (result.success) {
+        setSuccess(`¡Empresa "${name}" creada exitosamente! Hash: ${result.hash}`);
+        setAddress('');
+        setName('');
+      } else {
+        setError(`Error en la transacción: ${result.error}`);
+      }
 
     } catch (err: any) {
-      // --- MANEJO DE ERRORES ---
-      console.error("Error al crear la empresa:", err);
-      // Extraer un mensaje de error más legible si es posible
-      const errorMessage = err.reason || err.message || 'Ocurrió un error desconocido.';
-      setError(`Error en la transacción: ${errorMessage}`);
+      console.error("Error al llamar a la server action:", err);
+      setError('Ocurrió un error en el cliente.');
     } finally {
-      // Asegurarse de que el estado de carga se desactive al final
       setLoading(false);
     }
   };
 
-  // --- RENDERIZADO DEL COMPONENTE ---
   return (
     <div className="bg-gray-800 p-6 rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold mb-4 text-white">Registrar Nueva Empresa</h2>
@@ -104,7 +88,6 @@ export default function CreateCompany() {
           {loading ? 'Registrando...' : 'Registrar Empresa'}
         </button>
       </form>
-      {/* --- ZONA DE RETROALIMENTACIÓN --- */}
       {success && <p className="text-green-400 mt-4 text-sm break-words">{success}</p>}
       {error && <p className="text-red-400 mt-4 text-sm break-words">{error}</p>}
     </div>

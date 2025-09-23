@@ -266,22 +266,114 @@ export const ECOMMERCE_CONTRACT_ADDRESS = '0x5FbDB2315678afecb367f032d93F642f641
 }
 ```
 
-### `src/lib/web3Service.ts`
+### `.env.example`
+
+```
+# URL del proveedor de Ethereum (nodo local)
+PROVIDER_URL="http://127.0.0.1:8545"
+
+# Clave privada de la cuenta para firmar transacciones.
+# ¡NUNCA COMPARTAS ESTE VALOR!
+DEPLOYER_PRIVATE_KEY=""
+```
+
+### `src/lib/web3Service.ts` (Solo Lectura)
 
 ```typescript
 import { ethers, Contract } from 'ethers';
 import { ECOMMERCE_CONTRACT_ADDRESS } from '@/contracts';
 import contractJson from '@/contracts/eCommerce.json';
 
-const PROVIDER_URL = 'http://127.0.0.1:8545';
-const DEPLOYER_PRIVATE_KEY = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
+const PROVIDER_URL = process.env.NEXT_PUBLIC_PROVIDER_URL || 'http://127.0.0.1:8545';
 const contractABI = contractJson.abi;
 
 const provider = new ethers.JsonRpcProvider(PROVIDER_URL);
-const signer = new ethers.Wallet(DEPLOYER_PRIVATE_KEY, provider);
 
 export const eCommerceContractRO = new Contract(ECOMMERCE_CONTRACT_ADDRESS, contractABI, provider);
-export const eCommerceContractRW = new Contract(ECOMMERCE_CONTRACT_ADDRESS, contractABI, signer);
+```
+
+### `src/app/actions.ts` (Server Actions para Escritura)
+
+```typescript
+'use server';
+
+import { ethers, Contract } from 'ethers';
+import { ECOMMERCE_CONTRACT_ADDRESS } from '@/contracts';
+import contractJson from '@/contracts/eCommerce.json';
+
+function getWriteableContract() {
+    const providerUrl = process.env.PROVIDER_URL;
+    const privateKey = process.env.DEPLOYER_PRIVATE_KEY;
+
+    if (!providerUrl || !privateKey) {
+        throw new Error('Las variables de entorno PROVIDER_URL y DEPLOYER_PRIVATE_KEY son obligatorias.');
+    }
+
+    const provider = new ethers.JsonRpcProvider(providerUrl);
+    const signer = new ethers.Wallet(privateKey, provider);
+    const contract = new Contract(ECOMMERCE_CONTRACT_ADDRESS, contractJson.abi, signer);
+    
+    return contract;
+}
+
+export async function createCompanyAction(address: string, name: string) {
+    try {
+        const contract = getWriteableContract();
+        const tx = await contract.crearEmpresa(address, name);
+        await tx.wait();
+        return { success: true, hash: tx.hash };
+    } catch (err: any) {
+        return { success: false, error: err.reason || err.message || 'Error desconocido.' };
+    }
+}
+
+export async function createProductAction(companyAddress: string, productId: string, name: string, price: string, image: string) {
+    try {
+        const contract = getWriteableContract();
+        const priceInWei = ethers.parseEther(price);
+        const tx = await contract.crearProducto(companyAddress, productId, name, priceInWei, image || 'default_image_url');
+        await tx.wait();
+        return { success: true, hash: tx.hash };
+    } catch (err: any) {
+        return { success: false, error: err.reason || err.message || 'Error desconocido.' };
+    }
+}
+```
+
+### `src/components/CreateCompany.tsx` (Actualizado)
+
+```typescript
+'use client';
+
+import { useState } from 'react';
+import { ethers } from 'ethers';
+import { createCompanyAction } from '@/app/actions';
+
+export default function CreateCompany() {
+  // ... (state management) ...
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    // ... (validations) ...
+    setLoading(true);
+    try {
+      const result = await createCompanyAction(address, name);
+      if (result.success) {
+        setSuccess(`¡Empresa "${name}" creada exitosamente! Hash: ${result.hash}`);
+        // ... (clear form) ...
+      } else {
+        setError(`Error en la transacción: ${result.error}`);
+      }
+    } catch (err: any) {
+      setError('Ocurrió un error en el cliente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    // ... (JSX form) ...
+  );
+}
 ```
 
 ### `src/app/page.tsx`
