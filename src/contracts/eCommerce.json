@@ -1,0 +1,261 @@
+{
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "_nombreEmpresa",
+          "type": "string"
+        }
+      ],
+      "name": "crearEmpresa",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "_direccionCliente",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_idFactura",
+          "type": "uint256"
+        }
+      ],
+      "name": "crearFactura",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_idProducto",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_nombreProducto",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_precioProdcuto",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_image",
+          "type": "string"
+        }
+      ],
+      "name": "crearProducto",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "clientes",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "comprasTotales",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "empresas",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "facturas",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "fecha",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "direccionCliente",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        }
+      ],
+      "name": "obtieneEmpresa",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_idFactura",
+          "type": "uint256"
+        }
+      ],
+      "name": "obtieneFactura",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "fecha",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "direccionCliente",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_direccionEmpresa",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "_idProducto",
+          "type": "uint256"
+        }
+      ],
+      "name": "obtieneProducto",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "precio",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "productos",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "precio",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "imagen",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ]
+}
